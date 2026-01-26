@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Tutorial website" />
+  <title>Time Series Analysis Unraveled: Motifs, Forecasting, and Explainability</title>
+
+  <!-- Open Graph (nice previews when sharing) -->
+  <meta property="og:title" content="Time Series Analysis Unraveled: Motifs, Forecasting, and Explainability" />
+  <meta property="og:type" content="website" />
+
+  <style>
+    :root{
+      --bg: #1b2436; /* lighter base background */
+      --card: rgba(255,255,255,.08);
+      --card2: rgba(255,255,255,.12);
+      --text: rgba(255,255,255,.94);
+      --muted: rgba(255,255,255,.75);
+      --muted2: rgba(255,255,255,.60);
+      --border: rgba(255,255,255,.16);
+      --shadow: 0 18px 40px rgba(0,0,0,.30);
+      --accent: #7c3aed;
+      --accent2:#22c55e;
+      --maxw: 1050px;
+      --radius: 18px;
+    }
+
+    *{ box-sizing: border-box; }
+    html{ scroll-behavior: smooth; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color: var(--text);
+      background:
+        radial-gradient(1200px 800px at 15% -10%, rgba(124, 58, 237, .28), transparent 60%),
+        radial-gradient(1000px 700px at 90% 5%, rgba(34, 197, 94, .18), transparent 55%),
+        radial-gradient(900px 700px at 60% 115%, rgba(59, 130, 246, .14), transparent 60%),
+        linear-gradient(180deg, #1b2436 0%, #141b2d 100%);
+      line-height: 1.55;
+    }
+
+    a{ color: inherit; }
+    .container{ max-width: var(--maxw); margin: 0 auto; padding: 0 18px; }
+
+    /* Top nav */
+    .topbar{
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(10px);
+      background: rgba(11,18,32,.62);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav{
+      display:flex;
+      align-items:center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 0;
+    }
+    .brand{
+      display:flex;
+      flex-direction: column;
+      gap: 2px;
+      text-decoration: none;
+    }
+    .brand strong{ font-size: 14px; letter-spacing: .2px; }
+    .brand span{ font-size: 12px; color: var(--muted2); }
+
+    .navlinks{
+      display:flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .navlinks a{
+      text-decoration:none;
+      font-size: 13px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      color: var(--muted);
+      transition: .15s ease;
+    }
+    .navlinks a:hover{ color: var(--text); border-color: var(--border); background: rgba(255,255,255,.04); }
+    .navlinks a.active{ color: var(--text); border-color: rgba(124,58,237,.45); background: rgba(124,58,237,.12); }
+
+    /* Hero */
+    .hero{ padding: 54px 0 20px; }
+    .hero-grid{
+      display:grid;
+      grid-template-columns: 1.35fr .65fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+    @media (max-width: 900px){
+      .hero-grid{ grid-template-columns: 1fr; }
+    }
+    .h-card{
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.04));
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+    .kicker{ color: var(--muted2); font-size: 13px; letter-spacing: .35px; text-transform: uppercase; }
+    h1{ margin: 10px 0 10px; font-size: clamp(28px, 4vw, 44px); line-height: 1.12; }
+    .subtitle{ margin: 0; color: var(--muted); font-size: 15px; }
+
+    .pillrow{ display:flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .pill{
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      border-radius: 999px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+      display:inline-flex;
+      gap: 8px;
+      align-items:center;
+      white-space: nowrap;
+    }
+    .dot{ width:8px; height:8px; border-radius: 999px; background: var(--accent); box-shadow: 0 0 0 4px rgba(124,58,237,.15); }
+
+    .cta-row{ display:flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap: 8px;
+      text-decoration:none;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.05);
+      color: var(--text);
+      transition: .15s ease;
+    }
+    .btn:hover{ transform: translateY(-1px); background: rgba(255,255,255,.08); }
+    .btn.primary{ border-color: rgba(124,58,237,.55); background: rgba(124,58,237,.18); }
+    .btn.primary:hover{ background: rgba(124,58,237,.24); }
+
+    .mini{
+      display:flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .mini .row{
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .mini .row b{ display:block; font-size: 13px; }
+    .mini .row span{ color: var(--muted); font-size: 12.5px; }
+
+    /* Sections */
+    section{ padding: 22px 0; }
+    .section-card{
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    h2{ margin: 0 0 10px; font-size: 20px; }
+    .lead{ margin: 0; color: var(--muted); }
+
+    .grid2{ display:grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 800px){ .grid2{ grid-template-columns: 1fr; } }
+
+    ul{ margin: 10px 0 0 18px; color: var(--muted); }
+    li{ margin: 6px 0; }
+
+    /* Schedule */
+    .agenda{ margin-top: 10px; display:flex; flex-direction: column; gap: 10px; }
+    .slot{
+      display:flex;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.03);
+      border-radius: 14px;
+      align-items: flex-start;
+    }
+    .time{
+      flex: 0 0 auto;
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+      color: var(--muted2);
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.03);
+      padding: 6px 8px;
+      border-radius: 999px;
+      margin-top: 1px;
+      white-space: nowrap;
+    }
+    .slot h3{ margin: 0; font-size: 14px; }
+    .slot p{ margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+
+    /* Materials */
+    .chips{ display:flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .chip{
+      text-decoration:none;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.03);
+      padding: 10px 12px;
+      border-radius: 14px;
+      min-width: 220px;
+      transition: .15s ease;
+    }
+    .chip:hover{ transform: translateY(-1px); background: rgba(255,255,255,.06); }
+    .chip b{ display:block; font-size: 13px; }
+    .chip span{ display:block; font-size: 12.5px; color: var(--muted2); margin-top: 4px; }
+
+    /* Presenters */
+.people{
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+  margin-top:18px;
+}
+
+.person{
+  border: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+  border-radius: var(--radius);
+  padding: 22px;
+  display:flex;
+  gap: 22px;
+  align-items: flex-start;
+  box-shadow: 0 12px 30px rgba(0,0,0,.22);
+}
+
+.avatar{
+  width: 140px;
+  height: 180px;
+  border-radius: 16px; /* rectangular, not oval */
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,.05);
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+
+.avatar img{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.person h3{
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.person p{
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: 1.65;
+  color: rgba(255,255,255,.9);
+}
+
+@media (max-width: 700px){
+  .person{ flex-direction: column; }
+  .avatar{ width: 160px; height: 200px; }
+}
+
+.foot{
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      display:flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Small “edit me” helper */
+    .note{
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px dashed rgba(255,255,255,.22);
+      background: rgba(255,255,255,.03);
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+    code{ color: rgba(255,255,255,.88); }
+  </style>
+</head>
+
+<body>
+  <!--
+    HOW TO USE THIS TEMPLATE
+    1) Edit the CONFIG object below (title, date, location, links, people, schedule).
+    2) Save as index.html.
+    3) Deploy via GitHub Pages (repo settings → Pages → deploy from main /docs or root).
+  -->
+
+  <script>
+    // ---- CONFIG: edit these fields ----
+    window.TUTORIAL = {
+      title: "Time Series Analysis Unraveled: Motifs, Forecasting, and Explainability",
+      eventLine: "Tutorial · ICDM 2026",
+      datetimeLine: "14 November 2015 · 10:00–12:00 PM",
+      locationName: "Capital Hilton, Room: California",
+      locationUrl: "#",
+      locationAddr: "1001 16th Street NW, Washington, DC 20036",
+
+      abstract: [
+        "Time series data are ubiquitous in domains such as healthcare, finance, industry, and environmental science. Extracting insights from such data remains challenging due to complexity, scale, and the need for interpretability. This tutorial provides a comprehensive introduction to modern approaches for time series analysis, spanning classification, forecasting, motif discovery, and explainability. We cover both classical techniques and recent advances, including deep learning, transformers, and foundation models, with a special focus on interpretable methods. Participants will gain practical understanding of how motifs and semantic structures can complement model-based approaches, and how explainability techniques can bridge the gap between statistical accuracy and human understanding. By combining methodological depth with application-driven examples, the tutorial equips researchers and practitioners with the conceptual tools to tackle real-world time series problems. This is the first time the tutorial is presented in this format, with a holistic integration of motifs and explainability.",
+        ""
+      ],
+
+      agenda: [
+        { time: "45 min", title: "Part 1: Motif Discovery", details: "Introduction; motif discovery & applications; variable-length motif discovery; motif discovery in multivariate time series; variants of motif definitions." },
+        { time: "45 min", title: "Part 2: Time Series Explainability", details: "Time series explainability; model explainability by design; counterfactual explanations; challenges and future directions." },
+        { time: "15 min", title: "Q & A", details: "Open discussion with the audience." }
+      ],
+
+      materials: [
+        { title: "Part 1 (PDF)", desc: "Motif Discovery", url: "slides/part1_motif_discovery.pdf" },
+        { title: "Part 2 (PDF)", desc: "Time Series Explainability", url: "assets/part2_explainability.pdf" }
+      ],
+
+      presenters: [
+        {
+          name: "Jessica Lin",
+          url: "https://people.cs.gmu.edu/~jessica/",
+          bio: "Jessica Lin is an Associate Professor of Computer Science at George Mason University. She received her Ph.D. from the University of California, Riverside. Her research focuses on mining large-scale time series and spatiotemporal data, with contributions to anomaly detection, motif discovery, clustering, and visualization. She has collaborated across domains including medicine, manufacturing, finance, and geoinformatics, supported by NSF, DOE, the U.S. Army, NRL, and Intel. She is Associate Editor of Knowledge and Information Systems and Pattern Recognition, and has served on program committees for KDD, ICDM, SDM, ECML/PKDD, and CIKM.",
+          avatar: "https://people.cs.gmu.edu/~jessica/images/2019LinJessica_cropped.jpg"
+        },
+        {
+          name: "Panagiotis Papapetrou",
+          url: "https://www.su.se/english/profiles/p/ppapa",
+          bio: "Panagiotis Papapetrou is a Professor of Computer and Systems Sciences at Stockholm University and Adjunct Professor at Aalto University, Finland. His research focuses on explainable machine learning for temporal data such as time series and event sequences. He earned his Ph.D. from Boston University and held positions at Aalto and Birkbeck. He has led and contributed to numerous international projects, serves as Action Editor for DMKD and MACH, and is a board member of the Swedish AI Society. He has organized tutorials and workshops at ICDM, KDD, DSAA, and ECML/PKDD.",
+          avatar: "https://www.su.se/images/200.7ea09fa419ae7ee9f2fd/1764839959929/image.jpg"
+        },
+        {
+          name: "Li Zhang",
+          url: "https://lizhang-ts.github.io/",
+          bio: "Li Zhang is an Assistant Professor of Computer Science at the University of Texas Rio Grande Valley. She received her Ph.D. from George Mason University. Her research interests include time series analysis, explainable AI, and trustworthy machine learning and deploy reliable time series systems in applied environments. Her research focuses on time series knowledge discovery, bias in models, and explainability. She has published in ICDM, SDM, and CIKM, and has organized workshops and tutorials on AI for time series at IJCAI and SDM. She has also served on organizing committees for KDD, ICDM, SDM, and DSAA.",
+          avatar: "https://lizhang-ts.github.io/images/Zhang-Li_Headshot.jpg"
+        }
+      ],
+
+      footerNote: "© " + new Date().getFullYear() + " Tutorial organizers. Built with a lightweight single-page template."
+    };
+  </script>
+
+  <header class="topbar" role="banner">
+    <div class="container nav">
+      <a class="brand" href="#home" aria-label="Home">
+        <strong id="brandTitle">Tutorial</strong>
+        <span id="brandSub">Single-page website</span>
+      </a>
+
+      <nav class="navlinks" aria-label="Primary">
+        <a href="#home" data-nav>Home</a>
+        <a href="#schedule" data-nav>Schedule</a>
+        <a href="#materials" data-nav>Tutorial Materials</a>
+        <a href="#presenters" data-nav>Presenters</a>
+        <a href="#conference" data-nav>Conference</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="home" class="hero">
+      <div class="container hero-grid">
+        <div class="h-card">
+          <div class="kicker" id="eventLine">Tutorial</div>
+          <h1 id="pageTitle">Time Series Analysis Unraveled: Motifs, Forecasting, and Explainability</h1>
+          <p class="subtitle" id="datetimeLine">Date · Time · Room</p>
+
+          <div class="pillrow" aria-label="Quick facts">
+            <span class="pill"><span class="dot" aria-hidden="true"></span><span id="pillVenue">Venue</span></span>
+            <span class="pill">📍 <span id="pillAddress">Address</span></span>
+          </div>
+
+          
+
+          <div class="note">
+            Tip: search for <code>window.TUTORIAL</code> in this file and replace the placeholders.
+          </div>
+        </div>
+
+        <aside class="h-card mini" aria-label="Location">
+          <div class="row">
+            <b>Location</b>
+            <span><a id="locationLink" href="#" target="_blank" rel="noreferrer">Conference Venue / Hotel</a></span>
+          </div>
+          <div class="row">
+            <b>Address</b>
+            <span id="locationAddr">Street Address, City</span>
+          </div>
+          <div class="row">
+            <b>Contact</b>
+            <span>
+              <a href="mailto:jessica@gmu.edu">jessica@gmu.edu</a>,
+              <a href="mailto:panagiotis@dsv.su.se">panagiotis@dsv.su.se</a>,
+              <a href="mailto:li.zhang@utrgv.edu">li.zhang@utrgv.edu</a>
+            </span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section>
+      <div class="container section-card">
+        <h2>Abstract</h2>
+        <p class="lead" id="abstractP1"></p>
+        <p class="lead" id="abstractP2" style="margin-top:10px"></p>
+      </div>
+    </section>
+
+    <section id="schedule">
+      <div class="container section-card">
+        <h2>Schedule</h2>
+        <p class="lead">A modular outline you can adapt for 90–120 minutes (or a half-day format).</p>
+        <div class="agenda" id="agenda"></div>
+      </div>
+    </section>
+
+    <section id="materials">
+      <div class="container section-card">
+        <h2>Tutorial Materials</h2>
+        <p class="lead">Link slides, papers, code, and recordings here.</p>
+        <div class="chips" id="materialsChips"></div>
+      </div>
+    </section>
+
+    <section id="presenters">
+      <div class="container section-card">
+        <h2>Presenters</h2>
+        <p class="lead">Add presenters with headshots (optional), affiliations, and short bios.</p>
+        <div class="people" id="people"></div>
+      </div>
+    </section>
+
+    
+
+    
+  </main>
+
+  <script>
+    // ---- Render from CONFIG ----
+    const T = window.TUTORIAL;
+
+    // Brand + hero
+    document.getElementById('brandTitle').textContent = (T.title || 'Tutorial').slice(0, 28) + (T.title.length > 28 ? '…' : '');
+    document.getElementById('brandSub').textContent = T.eventLine || '';
+
+    document.getElementById('pageTitle').textContent = T.title || '';
+    document.getElementById('eventLine').textContent = T.eventLine || '';
+    document.getElementById('datetimeLine').textContent = T.datetimeLine || '';
+
+    document.getElementById('pillVenue').textContent = T.locationName || 'Venue';
+    document.getElementById('pillAddress').textContent = T.locationAddr || '';
+
+    const locA = document.getElementById('locationLink');
+    locA.textContent = T.locationName || 'Venue';
+    locA.href = T.locationUrl || '#';
+    document.getElementById('locationAddr').textContent = T.locationAddr || '';
+
+    // Abstract
+    document.getElementById('abstractP1').textContent = T.abstract?.[0] || '';
+    document.getElementById('abstractP2').textContent = T.abstract?.[1] || '';
+
+    // Buttons
+    const setBtn = (id, link) => {
+      const el = document.getElementById(id);
+      // Buttons are optional—if the element doesn't exist (e.g., you removed the CTA row), just skip.
+      if (!el) return;
+
+      if (!link?.url || link.url === '#') {
+        el.style.opacity = .55;
+        el.style.pointerEvents = 'none';
+        el.title = 'Update this link in the CONFIG object.';
+      } else {
+        el.href = link.url;
+      }
+      const labelSpan = el.querySelector('span');
+      if (labelSpan) labelSpan.textContent = link?.label || labelSpan.textContent;
+    };
+    setBtn('btnSlides', T.links?.slides);
+    setBtn('btnPaper', T.links?.paper);
+    setBtn('btnVideo', T.links?.video);
+    setBtn('btnRegister', T.links?.register);
+
+    // Agenda
+    const agenda = document.getElementById('agenda');
+    (T.agenda || []).forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'slot';
+      div.innerHTML = `
+        <div class="time">${escapeHtml(item.time || '')}</div>
+        <div>
+          <h3>${escapeHtml(item.title || '')}</h3>
+          <p>${escapeHtml(item.details || '')}</p>
+        </div>
+      `;
+      agenda.appendChild(div);
+    });
+
+    // Materials
+    const materials = document.getElementById('materialsChips');
+    (T.materials || []).forEach(m => {
+      const a = document.createElement('a');
+      a.className = 'chip';
+      a.href = m.url || '#';
+      a.target = '_blank';
+      a.rel = 'noreferrer';
+      a.innerHTML = `<b>${escapeHtml(m.title || '')}</b><span>${escapeHtml(m.desc || '')}</span>`;
+      if (!m.url || m.url === '#') {
+        a.style.opacity = .55;
+        a.style.pointerEvents = 'none';
+        a.title = 'Update this link in the CONFIG object.';
+      }
+      materials.appendChild(a);
+    });
+
+    // Presenters (headshot + name + bio only)
+const peopleEl = document.getElementById('people');
+if (peopleEl) {
+  (T.presenters || []).forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'person';
+
+    const initials = (p.name || '?')
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0,2)
+      .map(s => (s[0] || '').toUpperCase())
+      .join('');
+
+    const avatarHtml = p.avatar
+      ? `<img src="${escapeAttr(p.avatar)}" alt="${escapeAttr(p.name || 'Speaker')} headshot" />`
+      : `<span aria-hidden="true" style="display:grid;place-items:center;height:100%;color:rgba(255,255,255,.75);font-weight:800;">${escapeHtml(initials)}</span>`;
+
+    const nameHtml = p.url && p.url !== '#'
+      ? `<a href="${escapeAttr(p.url)}" target="_blank" rel="noreferrer">${escapeHtml(p.name || '')}</a>`
+      : `${escapeHtml(p.name || '')}`;
+
+    card.innerHTML = `
+      <div class="avatar">${avatarHtml}</div>
+      <div>
+        <h3>${nameHtml}</h3>
+        <p>${escapeHtml(p.bio || '')}</p>
+      </div>
+    `;
+
+    peopleEl.appendChild(card);
+  });
+}
+
+    // Footer
+    document.getElementById('footerNote').textContent = T.footerNote || '';
+
+    // ---- Active nav highlighting (IntersectionObserver) ----
+    const navLinks = Array.from(document.querySelectorAll('[data-nav]'));
+    const sections = navLinks
+      .map(a => document.querySelector(a.getAttribute('href')))
+      .filter(Boolean);
+
+    const obs = new IntersectionObserver((entries) => {
+      const visible = entries
+        .filter(e => e.isIntersecting)
+        .sort((a,b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (!visible) return;
+      const id = '#' + visible.target.id;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === id));
+    }, { rootMargin: '-35% 0px -55% 0px', threshold: [0.1, 0.2, 0.4, 0.6] });
+
+    sections.forEach(s => obs.observe(s));
+
+    function escapeHtml(str){
+      return String(str)
+        .replaceAll('&','&amp;')
+        .replaceAll('<','&lt;')
+        .replaceAll('>','&gt;')
+        .replaceAll('"','&quot;')
+        .replaceAll("'",'&#39;');
+    }
+    function escapeAttr(str){
+      return escapeHtml(str).replaceAll('`','&#96;');
+    }
+  </script>
+</body>
+</html>
